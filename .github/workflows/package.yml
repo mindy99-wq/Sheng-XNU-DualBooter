@@ -92,8 +92,8 @@ jobs:
               echo "main"
             fi
           }
-          UNIXNU_REF=$(resolve_ref "UniXNU/UniXNU" "$INPUT_UNIXNU_REF")
-          NATIVEMETAL_REF=$(resolve_ref "UniXNU/NativeMetal" "")
+          UNIXNU_REF="${INPUT_UNIXNU_REF:-e839161d2405ef2fcb4bea26ba72e6203aabc1bf}"
+          NATIVEMETAL_REF="6e484f522ef620d1fa93a58a32f3f27ea054b43e"
           EFFECTIVE_PAGE="$PAGE_INPUT"
           case "$OS_INPUT" in
             macos)
@@ -134,7 +134,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: UniXNU/UniXNU-sheng
-          ref: main
+          ref: v1.0.2
           path: device
           submodules: recursive
       - uses: actions/checkout@v4
