@@ -92,8 +92,8 @@ jobs:
               echo "main"
             fi
           }
-          UNIXNU_REF=$(resolve_ref "UniXNU/UniXNU" "$INPUT_UNIXNU_REF")
-          NATIVEMETAL_REF=$(resolve_ref "UniXNU/NativeMetal" "")
+          UNIXNU_REF="${INPUT_UNIXNU_REF:-e839161d2405ef2fcb4bea26ba72e6203aabc1bf}"
+          NATIVEMETAL_REF="6e484f522ef620d1fa93a58a32f3f27ea054b43e"
           EFFECTIVE_PAGE="$PAGE_INPUT"
           case "$OS_INPUT" in
             macos)
@@ -146,7 +146,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: UniXNU/NativeMetal
-          ref: 6e484f522ef620d1fa93a58a32f3f27ea054b43e
+          ref: ${{ steps.refs.outputs.nativemetal_ref }}
           path: NativeMetal
       - uses: actions/checkout@v4
         with:
@@ -173,6 +173,18 @@ jobs:
           fi
           python3 tools/patch_unixnu_sheng.py "${args[@]}"
 
+      - name: Add data-reset boot arguments for first macOS boot
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('device/board.toml')
+          t = p.read_text()
+          old = '"aks-data-identity=1",'
+          assert t.count(old) == 1, t.count(old)
+          t = t.replace(old, '"aks-data-identity=2", "data-reset=1", "storage-probe=1",')
+          p.write_text(t)
+          print('patched macOS kernel_args: data-reset=1 storage-probe=1 aks-data-identity=2')
+          PY
       - name: select Xcode
         run: |
           XCODE_DEV=""
