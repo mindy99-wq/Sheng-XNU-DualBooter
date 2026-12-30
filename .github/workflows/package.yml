@@ -173,18 +173,6 @@ jobs:
           fi
           python3 tools/patch_unixnu_sheng.py "${args[@]}"
 
-      - name: Add data-reset boot arguments for first macOS boot
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('device/board.toml')
-          t = p.read_text()
-          old = '"aks-data-identity=1",'
-          assert t.count(old) == 1, t.count(old)
-          t = t.replace(old, '"aks-data-identity=2", "data-reset=1", "storage-probe=1",')
-          p.write_text(t)
-          print('patched macOS kernel_args: data-reset=1 storage-probe=1 aks-data-identity=2')
-          PY
       - name: select Xcode
         run: |
           XCODE_DEV=""
