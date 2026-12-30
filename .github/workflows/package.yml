@@ -1,4 +1,4 @@
-name: package-dualboot
+﻿name: package-dualboot
 # Adapted from UniXNU/UniXNU-sheng .github/workflows/package.yml
 # (2026-12-23 main, commit 7ef60815836d540da312697b89712956094d2a77) with a
 # user-selected macOS unixnu partition size and DualBooter combined images.
@@ -172,6 +172,17 @@ jobs:
             args+=(--data-gib "$INPUT_DATA_GIB")
           fi
           python3 tools/patch_unixnu_sheng.py "${args[@]}"
+
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('device/board.toml')
+          t = p.read_text()
+          old = '"aks=1", "aks-sls=3", "aks-data-identity=1", "aks-keybag=1"'
+          new = '"aks=1", "aks-data-identity=1", "aks-keybag=0"'
+          assert t.count(old) == 1, 'macOS 27.3 AKS kernel args not found exactly once'
+          p.write_text(t.replace(old, new))
+          print('patched device/board.toml for Apple Account sign-in (aks-keybag=0)')
+          PY
 
       - name: select Xcode
         run: |
@@ -394,3 +405,4 @@ jobs:
           retention-days: 1
           if-no-files-found: error
           path: dualboot-images/
+
